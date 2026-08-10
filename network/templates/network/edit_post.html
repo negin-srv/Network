@@ -1,0 +1,11 @@
+{% extends "network/layout.html" %}
+{% block body %}
+<h2>Edit Post</h2>
+<form method="POST">
+    {% csrf_token %}
+    <textarea name="content" rows="5" cols="50">{{ post.content }}</textarea>
+    <br>
+    <button type="submit">Save</button>
+</form>
+<a href="{% url 'index' %}">Cancel</a>
+{% endblock %}
