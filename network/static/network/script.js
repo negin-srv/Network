@@ -23,34 +23,43 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    document.querySelectorAll(".edit-button").forEach(button => {
-        button.addEventListener("click", event => {
+    document.querySelectorAll(".edit-button").forEach(function (button) {
+        console.log("Edit buttons found:", document.querySelectorAll(".edit-button").length);
+        button.addEventListener("click", function () {
             const postId = button.dataset.postId;
-            const post = button.parentElement;
+            const post = button.closest(".post");
             const content = post.querySelector(".post-content");
             const textarea = document.createElement("textarea");
-            textarea.value = content.innerHTML;
+            textarea.value = content.textContent;
             const saveButton = document.createElement("button");
-            saveButton.innerHTML = "Save";
             saveButton.type = "button";
-            saveButton.addEventListener("click", () => {
+            saveButton.innerHTML = "Save";
+
+            saveButton.addEventListener("click", function () {
+                const csrfToken = post.querySelector(
+                    "[name=csrfmiddlewaretoken]"
+                ).value;
+
                 fetch(`/edit/${postId}`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/x-www-form-urlencoded",
-                        "X-CSRFToken": document.querySelector(
-                            "[name=csrfmiddlewaretoken]"
-                        ).value
+                        "X-CSRFToken": csrfToken
                     },
                     body: `content=${encodeURIComponent(textarea.value)}`
                 })
                 .then(response => response.json())
                 .then(data => {
-                    content.innerHTML = data.content;
-                textarea.replaceWith(content);
-                saveButton.replaceWith(button);
+                    if (data.error) {
+                        alert(data.error);
+                        return;
+                    }
+                    content.textContent = data.content;
+                    textarea.replaceWith(content);
+                    saveButton.replaceWith(button);
                 });
             });
+
             content.replaceWith(textarea);
             button.replaceWith(saveButton);
         });
